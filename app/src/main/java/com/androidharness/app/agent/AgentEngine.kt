@@ -1035,15 +1035,21 @@ class AgentEngine(
         turnImages.update(working)
         val imageInventory = if (conversation.isChat && visionAvailable)
             com.androidharness.app.tools.ChatImageInventory.promptSources(turnImages.sources(), imageStore::metadata) else ""
-        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) basePrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
-            basePrompt + environment + TodoPrompt.format(
-                todoStore?.takeIf { !conversation.isChat && it.owner.value == sessionId }?.todos?.value.orEmpty(),
-                roundsWithoutTodoUpdate,
-            ).let { if (it.isBlank()) "" else "\n\n$it" },
-            installed = settings.cavemanInstalled,
-            intensity = settings.cavemanIntensity,
-            wenyan = settings.cavemanWenyan,
-        )
+        var requestSystemPrompt = when {
+            !agentContextEnabled -> ""
+            conversation.isChat && settings.replaceChatPrompt -> settings.customChatPrompt
+            !conversation.isChat && settings.replaceCodePrompt -> settings.customCodePrompt
+            conversation.isChat -> basePrompt + environment + imageInventory
+            else -> com.androidharness.app.caveman.CavemanPolicy.apply(
+                basePrompt + environment + TodoPrompt.format(
+                    todoStore?.takeIf { !conversation.isChat && it.owner.value == sessionId }?.todos?.value.orEmpty(),
+                    roundsWithoutTodoUpdate,
+                ).let { if (it.isBlank()) "" else "\n\n$it" },
+                installed = settings.cavemanInstalled,
+                intensity = settings.cavemanIntensity,
+                wenyan = settings.cavemanWenyan,
+            )
+        }
         // Servers that hold tool calls back get file contents as streamed reply text.
         val bufferKey = TextFileWrites.modelKey(config.id, config.model)
         val textWrites = !conversation.isChat && agentContextEnabled && settings.streamFileWritesAsText &&

@@ -59,7 +59,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.androidharness.app"
+        applicationId = "com.yingli.harness"
         minSdk = 26
         targetSdk = 36
         versionCode = 41

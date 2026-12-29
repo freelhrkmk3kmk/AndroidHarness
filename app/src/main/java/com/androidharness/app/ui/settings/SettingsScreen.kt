@@ -560,9 +560,13 @@ private fun SettingsScreenContent(
                         SettingsPage.LOCAL_MODELS -> LocalModelsSection(container, scrollContent = true)
                         SettingsPage.PLUGINS -> PluginManagerSection(container)
                         SettingsPage.CONFIGURATION -> ConfigurationSection(container)
-                        SettingsPage.AGENT -> AgentSection(container, settings, scope)
+                        SettingsPage.AGENT -> {
+                            SystemPromptOverrideCard(container, settings, scope, isChat = false)
+                            AgentSection(container, settings, scope)
+                        }
                         SettingsPage.PROMPT_IMPROVE -> PromptImproveSection(container, settings)
                         SettingsPage.CHAT -> {
+                            SystemPromptOverrideCard(container, settings, scope, isChat = true)
                             ChatBehaviorSection(container, settings, scope)
                             SlashCommandsSection(container)
                         }
@@ -3151,6 +3155,97 @@ private fun AndroidBuildToolsRow(container: AppContainer, linuxReady: Boolean) {
                 }
                 if (!status.ready || gradle) Text(stringResource(R.string.build_tools_download_note), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SystemPromptOverrideCard(
+    container: com.androidharness.app.AppContainer,
+    settings: com.androidharness.app.data.AppSettings,
+    scope: kotlinx.coroutines.CoroutineScope,
+    isChat: Boolean,
+) {
+    val enabled = if (isChat) settings.replaceChatPrompt else settings.replaceCodePrompt
+    val savedText = if (isChat) settings.customChatPrompt else settings.customCodePrompt
+    var draft by remember(savedText) { mutableStateOf(savedText) }
+    val title = if (isChat) "System Prompt (Chat)" else "System Prompt (Code)"
+    val subtitle = if (isChat) {
+        "Bật = bỏ hẳn prompt mặc định. Để trống ô dưới = trắng tinh 100%."
+    } else {
+        "Bật = bỏ hẳn prompt mặc định của Code. Lưu ý: để trống hoàn toàn có thể khiến AI không nắm rõ công cụ."
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsHeader(title)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "Thay thế prompt mặc định",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = enabled,
+                        onCheckedChange = { checked ->
+                            scope.launch {
+                                if (isChat) container.settings.setReplaceChatPrompt(checked)
+                                else container.settings.setReplaceCodePrompt(checked)
+                            }
+                        },
+                    )
+                }
+                if (enabled) {
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Prompt thay thế (để trống = trắng tinh)") },
+                        placeholder = { Text("Nhập prompt riêng của bạn, hoặc để trống…") },
+                        minLines = 3,
+                        maxLines = 8,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    ) {
+                        TextButton(onClick = {
+                            draft = ""
+                            scope.launch {
+                                if (isChat) container.settings.setCustomChatPrompt("")
+                                else container.settings.setCustomCodePrompt("")
+                            }
+                        }) {
+                            Text("Xoá trắng")
+                        }
+                        Button(onClick = {
+                            scope.launch {
+                                if (isChat) container.settings.setCustomChatPrompt(draft)
+                                else container.settings.setCustomCodePrompt(draft)
+                            }
+                        }) {
+                            Text("Lưu")
+                        }
+                    }
+                }
             }
         }
     }

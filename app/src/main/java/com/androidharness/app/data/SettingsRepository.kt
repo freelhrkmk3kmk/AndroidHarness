@@ -255,6 +255,12 @@ data class AppSettings(
     val deferTools: Boolean = true,
     /** Leave the rarer rich component shapes to visual_guide instead of every prompt. */
     val componentsOnDemand: Boolean = true,
+    /** When true, completely drop the default Chat system prompt and use customChatPrompt (empty = blank). */
+    val replaceChatPrompt: Boolean = false,
+    val customChatPrompt: String = "",
+    /** When true, completely drop the default Code system prompt and use customCodePrompt (empty = blank). */
+    val replaceCodePrompt: Boolean = false,
+    val customCodePrompt: String = "",
     /** "providerId|model" keys seen delivering a whole write in one chunk. */
     val bufferedToolCallModels: Set<String> = emptySet(),
     /** Models that called write_file with the file block marker but never wrote the block. */
@@ -506,6 +512,10 @@ class SettingsRepository(private val context: Context) {
         val STREAM_FILE_WRITES_AS_TEXT = booleanPreferencesKey("stream_file_writes_as_text")
         val DEFER_TOOLS = booleanPreferencesKey("defer_tools")
         val COMPONENTS_ON_DEMAND = booleanPreferencesKey("components_on_demand")
+        val REPLACE_CHAT_PROMPT = booleanPreferencesKey("replace_chat_prompt")
+        val CUSTOM_CHAT_PROMPT = stringPreferencesKey("custom_chat_prompt")
+        val REPLACE_CODE_PROMPT = booleanPreferencesKey("replace_code_prompt")
+        val CUSTOM_CODE_PROMPT = stringPreferencesKey("custom_code_prompt")
         val BUFFERED_TOOL_CALL_MODELS = stringSetPreferencesKey("buffered_tool_call_models")
         val FILE_BLOCK_DECLINED_MODELS = stringSetPreferencesKey("file_block_declined_models")
         val LEARNED_CONTEXT_LIMITS = stringSetPreferencesKey("learned_context_limits")
@@ -687,6 +697,10 @@ class SettingsRepository(private val context: Context) {
             streamFileWritesAsText = prefs[Keys.STREAM_FILE_WRITES_AS_TEXT] ?: true,
             deferTools = prefs[Keys.DEFER_TOOLS] ?: true,
             componentsOnDemand = prefs[Keys.COMPONENTS_ON_DEMAND] ?: true,
+            replaceChatPrompt = prefs[Keys.REPLACE_CHAT_PROMPT] ?: false,
+            customChatPrompt = prefs[Keys.CUSTOM_CHAT_PROMPT] ?: "",
+            replaceCodePrompt = prefs[Keys.REPLACE_CODE_PROMPT] ?: false,
+            customCodePrompt = prefs[Keys.CUSTOM_CODE_PROMPT] ?: "",
             bufferedToolCallModels = prefs[Keys.BUFFERED_TOOL_CALL_MODELS] ?: emptySet(),
             fileBlockDeclinedModels = prefs[Keys.FILE_BLOCK_DECLINED_MODELS] ?: emptySet(),
             learnedContextLimits = decodeContextLimits(prefs[Keys.LEARNED_CONTEXT_LIMITS]),
@@ -813,6 +827,10 @@ class SettingsRepository(private val context: Context) {
             p[Keys.STREAM_FILE_WRITES_AS_TEXT] = s.streamFileWritesAsText
             p[Keys.DEFER_TOOLS] = s.deferTools
             p[Keys.COMPONENTS_ON_DEMAND] = s.componentsOnDemand
+            p[Keys.REPLACE_CHAT_PROMPT] = s.replaceChatPrompt
+            p[Keys.CUSTOM_CHAT_PROMPT] = s.customChatPrompt
+            p[Keys.REPLACE_CODE_PROMPT] = s.replaceCodePrompt
+            p[Keys.CUSTOM_CODE_PROMPT] = s.customCodePrompt
             p[Keys.BUFFERED_TOOL_CALL_MODELS] = s.bufferedToolCallModels
             p[Keys.FILE_BLOCK_DECLINED_MODELS] = s.fileBlockDeclinedModels
             p[Keys.LEARNED_CONTEXT_LIMITS] = encodeContextLimits(s.learnedContextLimits)
@@ -912,6 +930,22 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setComponentsOnDemand(enabled: Boolean) {
         context.settingsStore.edit { it[Keys.COMPONENTS_ON_DEMAND] = enabled }
+    }
+
+    suspend fun setReplaceChatPrompt(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.REPLACE_CHAT_PROMPT] = enabled }
+    }
+
+    suspend fun setCustomChatPrompt(prompt: String) {
+        context.settingsStore.edit { it[Keys.CUSTOM_CHAT_PROMPT] = prompt }
+    }
+
+    suspend fun setReplaceCodePrompt(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.REPLACE_CODE_PROMPT] = enabled }
+    }
+
+    suspend fun setCustomCodePrompt(prompt: String) {
+        context.settingsStore.edit { it[Keys.CUSTOM_CODE_PROMPT] = prompt }
     }
 
     /** Remembers a model whose server delivered a whole file write in one chunk. */
