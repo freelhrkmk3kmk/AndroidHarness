@@ -148,6 +148,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        resValues = true
         compose = true
         aidl = true
         // BoringSSL ships as a prefab package for the on-device ADB pairing SPAKE2 step.
