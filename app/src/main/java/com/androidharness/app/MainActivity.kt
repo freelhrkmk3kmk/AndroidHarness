@@ -65,7 +65,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val languageTags = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
-        val canonicalTags = com.androidharness.app.ui.settings.canonicalAppLanguageTags(languageTags)
+        val effectiveTags = if (languageTags.isBlank()) "vi" else languageTags
+        val canonicalTags = com.androidharness.app.ui.settings.canonicalAppLanguageTags(effectiveTags)
         if (canonicalTags != languageTags) {
             androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
                 androidx.core.os.LocaleListCompat.forLanguageTags(canonicalTags),

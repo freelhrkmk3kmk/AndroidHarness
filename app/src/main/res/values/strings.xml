@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The product name is a brand, not UI copy, so it is never translated. -->
-    <string name="app_name" translatable="false">Yingli</string>
+    <!-- app_name is injected via resValue in build.gradle.kts so parallel editions can coexist -->
 
     <!-- ================================================================
          Settings · page titles, descriptions and groups.

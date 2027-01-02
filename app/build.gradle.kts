@@ -39,6 +39,7 @@ val hasNdk: Boolean = run {
     sdk.resolve("ndk/$pinnedNdk").isDirectory
 }
 
+val hauCungEdition = providers.gradleProperty("hauCungEdition").orNull?.toBoolean() == true
 android {
     if (distributionChannel == "play") dynamicFeatures += setOf(":local_gpu")
     sourceSets.getByName("main").java.srcDir("src/${distributionChannel}Delivery/java")
@@ -59,7 +60,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.yingli.harness"
+        applicationId = if (hauCungEdition) "com.yingli.haucung" else "com.yingli.harness"
+        resValue("string", "app_name", if (hauCungEdition) "Hậu Cung AI" else "Yingli")
         minSdk = 26
         targetSdk = 36
         versionCode = 41

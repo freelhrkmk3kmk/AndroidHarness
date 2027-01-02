@@ -107,6 +107,7 @@ internal fun ProjectNavigationSidebar(
     onProjectChat: (WorkProjectEntity) -> Unit, onProjects: () -> Unit,
     onChatActions: (SessionEntity) -> Unit, onAction: (SessionEntity, SidebarChatAction) -> Unit,
     onBuild: () -> Unit, onTerminal: () -> Unit, onAutomation: () -> Unit, onProviders: () -> Unit, onSettings: () -> Unit,
+    onHauCung: () -> Unit = {},
     workspaceLabel: String, workspaceSummary: String, onWorkspaces: () -> Unit,
     onCollapse: () -> Unit, currentRoute: String?, projectCreationEnabled: Boolean = true,
     changesSummary: String? = null, onChanges: () -> Unit = {},
@@ -218,6 +219,8 @@ internal fun ProjectNavigationSidebar(
                     }
                 }
             }
+            SidebarFooterPill("👑 Hậu Cung Game", Icons.Outlined.Widgets,
+                currentRoute == "haucung", Modifier.fillMaxWidth(), onClick = onHauCung)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SidebarFooterPill(uiContext.getString(R.string.settings_providers_title), Icons.Outlined.Hub,
                     currentRoute == "providers", Modifier.weight(1f), onClick = onProviders)

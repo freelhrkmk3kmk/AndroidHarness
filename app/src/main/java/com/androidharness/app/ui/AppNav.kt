@@ -509,6 +509,7 @@ fun AppNav(container: AppContainer) {
             savedAnswers = if (activeConversation.isChat) savedAnswerRows.filter { row -> sessions.any { it.id == row.sessionId } } else emptyList(),
             onOpenSavedAnswer = { viewingSavedAnswer = it },
             onBuild = { navigateFromSidebar { nav.navigate("build-test?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
+            onHauCung = { navigateFromSidebar { nav.navigate("haucung") { launchSingleTop = true } } },
             onTerminal = { navigateFromSidebar { nav.navigate("terminal?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
             onAutomation = { navigateFromSidebar { nav.navigate("automation") { launchSingleTop = true } } },
             onProviders = { navigateFromSidebar { nav.navigate("providers") { launchSingleTop = true } } },
@@ -1021,6 +1022,11 @@ fun AppNav(container: AppContainer) {
             }
             composable("providers") {
                 com.androidharness.app.ui.settings.SettingsExpressiveTheme { ProvidersScreen(container = container, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() }) }
+            }
+            composable("haucung") {
+                com.androidharness.app.ui.haucung.HauCungScreen(
+                    onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
+                )
             }
             composable("setup") {
                 com.androidharness.app.ui.setup.SetupScreen(
